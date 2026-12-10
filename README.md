@@ -1,166 +1,100 @@
-# MLRIT Smart Placement Management System
+The MLRIT Campus Placement Management System is a full-stack web application developed using Java, Spring Boot, React, and MySQL. It provides separate dashboards for administrators and students. Administrators can manage students, companies, placement drives, applications, interviews, announcements, and verified placement records. Students can explore placement opportunities, apply for eligible drives, track applications, view interview schedules, and update their profiles. The application also includes rule-based career-readiness scoring, candidate shortlisting, and placement report generation. Its main purpose is to make campus recruitment more organized, efficient, transparent, and accessible.
+The MLRIT Campus Placement Management System is a full-stack web application developed to digitize campus recruitment activities.
 
-A full-stack campus-placement management application built with **Java 21, Spring Boot 3.4, Spring Data JPA, MySQL 8, React 18 and Vite 5**. This package continues the uploaded MLRIT project and retains the existing database defaults and API/UI ports.
+The main objective is to simplify and automate the placement process for students and placement administrators.
 
-> **Data integrity:** the demo seeder creates sample students, companies and drives only when those tables are empty. It no longer creates synthetic placement offers. Any older rows marked `DEMO` are excluded from student placement history, placement-rate metrics and reports. Replace all demo records with authorized institutional data before using this for real placement operations.
+The application follows a client-server architecture.
 
-## Included modules
+The frontend is developed using React 18 and Vite 5.
 
-### Authentication and access control
-- Admin and student sign-in.
-- PBKDF2-HMAC-SHA256 password hashing with a fresh random salt.
-- Signed HMAC-SHA256 bearer tokens with an eight-hour expiry.
-- Role-aware API access; students can access only their own profile, applications, interview schedule, placement history and readiness endpoint.
-- Disabled student accounts are rejected on subsequent API requests.
-- Password changes increment the account token version, invalidating previous sessions.
+The backend is developed using Java 21 and Spring Boot 3.4.
 
-### Admin workspace
-- Dashboard totals and verified placement metrics.
-- Student directory: create, search, edit, activate/deactivate and guarded delete.
-- Recruiter/company directory: create, edit and guarded delete.
-- Placement drives: create, update status, shortlist by eligibility/skill overlap and guarded delete.
-- Application review and status updates.
-- Interview scheduling, status updates and delete.
-- Verified placement recording and delete.
-- Announcements: publish, edit and archive.
-- Placement reports and CSV export.
+MySQL 8 is used as the relational database.
 
-### Student workspace
-- View company and placement-drive information.
-- Apply to eligible drives; duplicate, closed, expired, branch-ineligible and CGPA-ineligible applications are rejected.
-- Track application status, interviews and verified placement history.
-- Update contact/profile details, skills and resume/LinkedIn/GitHub links.
-- View announcements and career-readiness guidance.
+Spring Data JPA and Hibernate are used for database operations.
 
-### Career-readiness and shortlisting
-- Transparent readiness score using CGPA and listed skills.
-- Drive candidate shortlist based on branch, minimum CGPA and required-skill overlap.
-- These are **rule-based decision-support tools, not an LLM, trained AI model, or automated hiring decision**. A human placement team must review candidates fairly.
+Maven is used for backend dependency management and project builds.
 
-## Requirements
+The application supports two primary roles: Administrator and Student.
 
-- JDK 21 (set `JAVA_HOME` to the JDK 21 installation).
-- Apache Maven 3.9+ (the project was previously run with Maven 3.10).
-- Node.js 20+ and npm 10+.
-- MySQL 8.x.
-- Windows 10/11 for the supplied `.bat` launch scripts.
+Authentication is implemented using secure password hashing and signed bearer tokens.
 
-## Existing local defaults
+Passwords are hashed using PBKDF2-HMAC-SHA256 with randomly generated salts.
 
-| Setting | Default |
-|---|---|
-| MySQL database | `mlrit_placement_db` |
-| MySQL host/port | `127.0.0.1:1306` |
-| MySQL user | `mlrit_app` |
-| Spring Boot API | `http://127.0.0.1:8080` |
-| React/Vite | `http://localhost:5173` |
+Authentication tokens are signed using HMAC-SHA256.
 
-If your current working database uses different settings, keep those settings and override `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`; do not reset or recreate your database just to match the defaults.
+Each authentication token has an eight-hour expiration period.
 
-## Safe setup on Windows
+Role-based access control restricts access to authorized resources.
 
-### 1. Back up the existing database first
+Administrators can access and manage all authorized placement-related information.
 
-From CMD (adjust the database port/name if your local settings differ):
+Students can access only their own permitted information.
 
-```bat
-mysqldump --protocol=TCP -h 127.0.0.1 -P 1306 -u root -p mlrit_placement_db > mlrit_placement_backup.sql
-```
+The Admin Dashboard displays student, company, drive, and verified placement statistics.
 
-Do not run a destructive database reset. Hibernate is configured with `ddl-auto=update`, so it adds/updates schema objects without dropping the existing tables. Still, keep the backup.
+The Student Management module allows administrators to create, search, update, activate, and deactivate student accounts.
 
-### 2. Configure database credentials
+The Company Management module maintains recruiter and company information.
 
-The optional `database-setup.sql` is for a MySQL root session and creates/grants the local `mlrit_app` account. It uses the documented development password `MlritApp#2026`; **do not run it if your existing app account already works**, because it resets that account's password.
+The Placement Drive Management module allows administrators to create and manage recruitment drives.
 
-If your existing DB password is different, open CMD and set it for the backend process:
+Administrators can configure academic eligibility requirements for placement drives.
 
-```bat
-set DB_URL=jdbc:mysql://127.0.0.1:1306/mlrit_placement_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-set DB_USERNAME=mlrit_app
-set DB_PASSWORD=YOUR_EXISTING_MYSQL_PASSWORD
-set APP_TOKEN_SECRET=replace-with-a-random-secret-at-least-32-characters-long
-```
+The application evaluates student eligibility based on branch and minimum CGPA.
 
-Use the actual URL, username, password and token secret already configured on your machine. Do not paste passwords into chat or commit them to source control.
+The Shortlisting module identifies eligible candidates using academic criteria and skill overlap.
 
-### 3. Start the backend
+The Application Management module allows students to apply for eligible placement drives.
 
-```bat
-cd backend
-mvn clean test
-mvn spring-boot:run
-```
+Duplicate applications are prevented by application validation.
 
-Open `http://127.0.0.1:8080/api/health`. A `200` response with `status: UP` confirms the API process is running; verify the Spring console also shows a successful MySQL connection.
+Applications for closed or expired drives are rejected.
 
-### 4. Start the frontend in a second CMD window
+Branch-ineligible and low-CGPA applications are also rejected.
 
-```bat
-cd frontend
-npm ci
-npm run dev
-```
+Administrators can review applications and update their statuses.
 
-Open `http://localhost:5173`.
+The Interview Management module allows administrators to schedule and manage interviews.
 
-Alternatively, use `RUN-BACKEND.bat`, `RUN-FRONTEND.bat` or `START-ALL.bat` from the project root. Keep both server windows open. `CHECK-BACKEND.bat` checks the health endpoint, and `BACKUP-DATABASE.bat` creates a dated database backup.
+Students can view their interview schedules and track interview status.
 
-## Demo sign-in accounts
+The Placement Management module allows administrators to record verified placement information.
 
-These accounts are for a local demonstration only:
+Students can view their verified placement history.
 
-- Admin: `admin` / `Admin@123`
-- Student: `22A91A0501` / `Student@123` (only if that seeded roll number exists in your database)
+Legacy placement records marked DEMO are excluded from official placement reports and metrics.
 
-On first startup, the seeder creates a hashed admin account if missing and creates a student account for any existing student that has no account. Newly added students receive the initial password `Student@123`. **Change every demo/default password before entering real student information.** The token secret must also be replaced for any deployment.
+The Announcement Management module allows administrators to publish, edit, and archive announcements.
 
-## API overview
+Students can view announcements relevant to their audience.
 
-Except `/api/auth/login` and `/api/health`, endpoints require `Authorization: Bearer <token>`.
+The Career Readiness module calculates a transparent readiness score using CGPA and listed technical skills.
 
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | `/api/auth/login` | Public |
-| POST | `/api/auth/change-password` | Authenticated |
-| GET | `/api/health` | Public |
-| GET/POST/PUT/DELETE | `/api/students[/{id}]` | Admin; student can read/update own profile |
-| PATCH | `/api/students/{id}/account-status` | Admin |
-| GET/POST/PUT/DELETE | `/api/companies[/{id}]` | Authenticated read; Admin writes |
-| GET/POST/PUT/DELETE | `/api/drives[/{id}]` | Authenticated read; Admin writes |
-| POST | `/api/applications/{driveId}/{studentId}` | Student owns account |
-| GET | `/api/applications` | Admin |
-| GET | `/api/applications/student/{studentId}` | Own student / Admin |
-| PATCH | `/api/applications/{id}/status` | Admin |
-| GET/POST/PUT/DELETE | `/api/interviews[/{id}]` | Admin |
-| GET | `/api/interviews/student/{studentId}` | Own student / Admin |
-| GET/POST/PUT/DELETE | `/api/announcements[/{id}]` | Admin writes; audience-filtered reads |
-| GET/POST/DELETE | `/api/placements[/{id}]` | Admin |
-| GET | `/api/placements/student/{studentId}` | Own student / Admin |
-| GET | `/api/dashboard` | Admin |
-| GET | `/api/reports/placements` | Admin |
-| GET | `/api/ai/readiness/{studentId}` | Own student / Admin |
-| GET | `/api/ai/shortlist/{driveId}` | Admin |
+The readiness and shortlisting features use rule-based logic rather than trained AI or LLM technology.
 
-## Verification checklist
+The Reports module generates placement statistics and supports CSV export.
 
-1. Run `mvn clean test` in `backend` and `npm ci && npm run build` in `frontend`.
-2. Start both servers and verify `/api/health` and the browser login page.
-3. Sign in as Admin and Student.
-4. Confirm a student token receives `403` on Admin-only endpoints and `401` after logout/password change/disablement when the token is reused.
-5. Test student/company/drive create, edit and guarded delete; do not delete real records.
-6. Apply as an eligible student; verify duplicate, closed, expired, wrong-branch and low-CGPA applications are rejected.
-7. Update an application, schedule/update an interview, record a placement, publish/edit/archive an announcement and export the report.
-8. Compare dashboard/report totals with the database and verify that `DEMO` placement rows are not counted.
+REST APIs connect the React frontend with the Spring Boot backend.
 
-See `FINAL-TEST-CHECKLIST.md` for detailed manual checks.
+All protected API requests require a valid bearer authentication token.
 
-## Known integration work before production
+The database stores information about students, companies, placement drives, applications, interviews, and placements.
 
-- The readiness and shortlist logic is explainable heuristic scoring, not a trained model or LLM integration.
-- Resume URLs/profile metadata are supported, but secure resume file upload, malware scanning, PDF/DOCX extraction and structured resume parsing are not included.
-- Announcements are in-app only; no email/SMS/push provider is connected.
-- No institution SSO, HR/recruiter external integration, production audit trail, rate limiting, deployment pipeline or formal privacy/security assessment is included.
-- The application has not been tested against your exact Windows/MySQL instance from this build environment. Run the build and workflow checklist locally before treating it as finished.
+The demo seeder creates sample students, companies, and drives only when their respective tables are empty.
 
-This is a feature-complete academic project foundation, not a production-certified placement platform.
+The seeder does not generate synthetic placement offers.
+
+Hibernate uses the ddl-auto=update configuration to update database schemas without intentionally dropping existing tables.
+
+The backend runs on http://127.0.0.1:8080.
+
+The React frontend runs on http://localhost:5173.
+
+Backend testing is performed using mvn clean test.
+
+Frontend production build verification is performed using npm run build.
+
+The project improves placement management through centralized data, eligibility validation, recruitment tracking, and reporting.
+
+Overall, the system provides an academic foundation for transparent, organized, and efficient campus placement management.
