@@ -44,8 +44,3 @@ A Vite `ready` message confirms only the React development server. A successful 
 - [ ] Change all demo passwords and set a unique `APP_TOKEN_SECRET`.
 - [ ] Use HTTPS, secret management, backups, access logging, rate limiting and a privacy/security review before production use.
 
-## Explicit limitations
-- AI readiness/shortlisting is a rule-based heuristic, not a trained AI/LLM model.
-- Secure resume upload, malware scanning and PDF/DOCX extraction are not included.
-- No external email/SMS/push provider is configured.
-- The local Windows/MySQL workflow still needs to be verified by running this checklist on the target machine.
