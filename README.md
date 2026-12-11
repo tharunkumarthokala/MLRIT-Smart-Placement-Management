@@ -19,10 +19,6 @@ The application supports two primary roles: Administrator and Student.
 
 Authentication is implemented using secure password hashing and signed bearer tokens.
 
-Passwords are hashed using PBKDF2-HMAC-SHA256 with randomly generated salts.
-
-Authentication tokens are signed using HMAC-SHA256.
-
 Each authentication token has an eight-hour expiration period.
 
 Role-based access control restricts access to authorized resources.
@@ -63,15 +59,11 @@ The Placement Management module allows administrators to record verified placeme
 
 Students can view their verified placement history.
 
-Legacy placement records marked DEMO are excluded from official placement reports and metrics.
-
 The Announcement Management module allows administrators to publish, edit, and archive announcements.
 
 Students can view announcements relevant to their audience.
 
 The Career Readiness module calculates a transparent readiness score using CGPA and listed technical skills.
-
-The readiness and shortlisting features use rule-based logic rather than trained AI or LLM technology.
 
 The Reports module generates placement statistics and supports CSV export.
 
@@ -80,12 +72,6 @@ REST APIs connect the React frontend with the Spring Boot backend.
 All protected API requests require a valid bearer authentication token.
 
 The database stores information about students, companies, placement drives, applications, interviews, and placements.
-
-The demo seeder creates sample students, companies, and drives only when their respective tables are empty.
-
-The seeder does not generate synthetic placement offers.
-
-Hibernate uses the ddl-auto=update configuration to update database schemas without intentionally dropping existing tables.
 
 The backend runs on http://127.0.0.1:8080.
 
